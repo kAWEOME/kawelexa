@@ -1,0 +1,67 @@
+# VoiceCmd configuration (SAFE TO COMMIT)
+#
+# Setup:
+#   cp config.example.yaml config.yaml
+#   $EDITOR config.yaml
+#
+# Notes:
+# - Keep `config.yaml` out of git (it contains your Porcupine key and local commands).
+# - Commands are an allowlist. Prefer wrapper scripts in PATH over `bash -c`.
+#
+
+wake_word:
+  enabled: true
+  keyword: "computer"              # Built-in Porcupine keyword
+  porcupine_api_key: ""            # Get from https://console.picovoice.ai/
+  sensitivity: 0.5                 # 0.0 (less) .. 1.0 (more sensitive)
+
+audio:
+  sample_rate: 16000               # Hz
+  channels: 1                      # 1 = mono
+  command_window_seconds: 2.5      # seconds recorded after wake word
+  silence_threshold_db: -40.0      # dB threshold for silence detection
+
+stt:
+  backend: "whispercpp"
+  whisper_model: "small.en"
+  whisper_executable: "whisper-cli" # or full path to whisper-cli
+  language: "en"
+  threads: null
+  beam_size: 5
+  best_of: 5
+  no_prints: true
+
+router:
+  enable_fuzzy: true
+  fuzzy_threshold: 0.90
+
+debug:
+  keep_last_audio: false
+  artifacts_dir: "~/.cache/voicecmd/artifacts"
+
+# Example commands. Replace with your own allowlisted actions.
+commands:
+  volume_up:
+    phrases: ["volume up", "louder"]
+    command: ["pactl", "set-sink-volume", "@DEFAULT_SINK@", "+5%"]
+    requires_confirmation: false
+    cooldown_seconds: 0.5
+
+  volume_down:
+    phrases: ["volume down", "quieter"]
+    command: ["pactl", "set-sink-volume", "@DEFAULT_SINK@", "-5%"]
+    requires_confirmation: false
+    cooldown_seconds: 0.5
+
+  mute_toggle:
+    phrases: ["mute", "toggle mute"]
+    command: ["pactl", "set-sink-mute", "@DEFAULT_SINK@", "toggle"]
+    requires_confirmation: false
+    cooldown_seconds: 0.5
+
+logging:
+  file: "/tmp/voicecmd.log"        # for systemd, consider /var/log/voicecmd/voicecmd.log
+  max_bytes: 10485760              # 10MB
+  backup_count: 3
+  level: "INFO"                   # DEBUG, INFO, WARNING, ERROR
+

@@ -1,0 +1,28 @@
+[Unit]
+Description=Voice Command Service
+After=sound.target pulseaudio.service pipewire.service
+
+[Service]
+Type=simple
+# Update these paths for your install location.
+# %h expands to the user's home directory for user services.
+ExecStart=%h/tools/kawelexa/.venv/bin/python -m voicecmd.cli run
+WorkingDirectory=%h/tools/kawelexa
+Restart=on-failure
+RestartSec=5
+
+# Run with low priority to avoid impacting gaming/foreground tasks
+Nice=10
+
+# Ensure unbuffered output for proper logging
+Environment="PYTHONUNBUFFERED=1"
+
+# Security: limit what the service can do
+# Uncomment these if you want additional hardening:
+# PrivateTmp=true
+# NoNewPrivileges=true
+# ProtectSystem=strict
+# ProtectHome=read-only
+
+[Install]
+WantedBy=default.target
