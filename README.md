@@ -266,6 +266,27 @@ sudo usermod -a -G audio $USER
 - Speak clearly and closer to microphone
 - Check logs for detection events: `journalctl --user -u voicecmd -f`
 
+### Invalid sample rate / PortAudio ALSA errors
+
+If you see `Invalid sample rate [PaErrorCode -9997]`, your current default input
+device can’t be opened at 16kHz (required by Porcupine).
+
+1. List devices and find one with `OK_16k=True`:
+
+```bash
+voicecmd devices
+```
+
+2. Set `wake_word.input_device` (and usually `audio.input_device`) in
+`config.yaml` to that device index, or try `"pulse"`:
+
+```yaml
+wake_word:
+  input_device: "pulse"
+audio:
+  input_device: "pulse"
+```
+
 ### whisper.cpp Not Found
 
 ```bash

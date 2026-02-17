@@ -15,6 +15,10 @@ class WakeWordConfig:
     keyword: str = "computer"
     porcupine_api_key: str = ""
     sensitivity: float = 0.5
+    # Optional input device override for PortAudio/sounddevice.
+    # Can be an integer index (from `voicecmd devices`) or a string device name
+    # like "pulse". If None, PortAudio chooses its default input device.
+    input_device: int | str | None = None
 
 
 @dataclass
@@ -24,6 +28,8 @@ class AudioConfig:
     channels: int = 1
     command_window_seconds: float = 2.5
     silence_threshold_db: float = -40.0
+    # Optional input device override for recording command audio.
+    input_device: int | str | None = None
 
 
 @dataclass
@@ -114,6 +120,7 @@ def load_config(path: str | Path) -> Config:
         keyword=wake_word_data.get("keyword", "computer"),
         porcupine_api_key=wake_word_data.get("porcupine_api_key", ""),
         sensitivity=float(wake_word_data.get("sensitivity", 0.5)),
+        input_device=wake_word_data.get("input_device", None),
     )
     
     # Parse audio section
@@ -123,6 +130,7 @@ def load_config(path: str | Path) -> Config:
         channels=int(audio_data.get("channels", 1)),
         command_window_seconds=float(audio_data.get("command_window_seconds", 2.5)),
         silence_threshold_db=float(audio_data.get("silence_threshold_db", -40.0)),
+        input_device=audio_data.get("input_device", None),
     )
     
     # Parse stt section

@@ -42,7 +42,7 @@ class AudioCapture:
     def record_audio(
         self,
         duration_seconds: float,
-        device: Optional[int] = None,
+        device: Optional[int | str] = None,
     ) -> np.ndarray:
         """Record audio from microphone.
         
@@ -102,7 +102,7 @@ class AudioCapture:
         self,
         duration_seconds: float,
         output_path: Optional[str | Path] = None,
-        device: Optional[int] = None,
+        device: Optional[int | str] = None,
     ) -> Path:
         """Record audio and save directly to WAV file.
         

@@ -19,6 +19,7 @@ class WakeWordDetector:
         access_key: str,
         keyword: str = "computer",
         sensitivity: float = 0.5,
+        device: int | str | None = None,
         logger: Optional[logging.Logger] = None,
     ):
         """Initialize wake word detector.
@@ -38,6 +39,7 @@ class WakeWordDetector:
         self.access_key = access_key
         self.keyword = keyword
         self.sensitivity = sensitivity
+        self.device = device
         self.logger = logger or logging.getLogger(__name__)
         
         self.porcupine: Optional[pvporcupine.Porcupine] = None
@@ -124,6 +126,7 @@ class WakeWordDetector:
                 samplerate=self.porcupine.sample_rate,
                 dtype="int16",
                 blocksize=self.porcupine.frame_length,
+                device=self.device,
             )
             self.audio_stream.start()
             

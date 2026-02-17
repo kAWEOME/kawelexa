@@ -14,12 +14,18 @@ wake_word:
   keyword: "computer"              # Built-in Porcupine keyword
   porcupine_api_key: ""            # Get from https://console.picovoice.ai/
   sensitivity: 0.5                 # 0.0 (less) .. 1.0 (more sensitive)
+  # Optional: force a specific input device. Useful when ALSA default is a raw
+  # "hw:*" device that can't do 16kHz; try "pulse" or a device index from
+  # `voicecmd devices`.
+  # input_device: "pulse"
 
 audio:
   sample_rate: 16000               # Hz
   channels: 1                      # 1 = mono
   command_window_seconds: 2.5      # seconds recorded after wake word
   silence_threshold_db: -40.0      # dB threshold for silence detection
+  # Optional: input device override (index or name).
+  # input_device: "pulse"
 
 stt:
   backend: "whispercpp"

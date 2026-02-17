@@ -122,7 +122,8 @@ class VoiceCommandService:
             # Record audio
             self.logger.debug("Recording command audio")
             audio_path = self.audio.record_to_file(
-                duration_seconds=self.config.audio.command_window_seconds
+                duration_seconds=self.config.audio.command_window_seconds,
+                device=self.config.audio.input_device,
             )
             
             # Run STT
@@ -241,6 +242,7 @@ class VoiceCommandService:
                     access_key=self.config.wake_word.porcupine_api_key,
                     keyword=self.config.wake_word.keyword,
                     sensitivity=self.config.wake_word.sensitivity,
+                    device=self.config.wake_word.input_device,
                     logger=self.logger,
                 )
                 self.wake_detector.start(self._on_wake_word)
@@ -392,6 +394,33 @@ def list_commands(config: str | None):
         click.echo(f"  Phrases:  {', '.join(cmd_config.phrases)}")
         click.echo(f"  Cooldown: {cmd_config.cooldown_seconds}s")
         click.echo()
+
+
+@main.command()
+def devices():
+    """List input devices and whether 16kHz capture works.
+
+    Porcupine requires 16kHz mono int16 input. If your default ALSA device
+    cannot do 16kHz directly, choose a resampling device (often named "pulse")
+    and set `wake_word.input_device` / `audio.input_device` in your config.
+    """
+    import sounddevice as sd
+
+    click.echo(f"Default device: {sd.default.device}\n")
+    for i, d in enumerate(sd.query_devices()):
+        if d.get("max_input_channels", 0) <= 0:
+            continue
+        ok16 = True
+        try:
+            sd.check_input_settings(
+                device=i,
+                samplerate=16000,
+                channels=1,
+                dtype="int16",
+            )
+        except Exception:
+            ok16 = False
+        click.echo(f"{i:3d} OK_16k={ok16} name={d['name']}")
 
 
 if __name__ == "__main__":
